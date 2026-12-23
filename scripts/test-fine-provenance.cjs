@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {fineDelta,visibleSpans,projectSpans,classifyLines,editorDelta}=require('../out/agents/fineProvenance');
+const {reconcileSpanObservations}=require('../out/agents/observedTransitions');
+const before='def f(x):\n    return x + 1\n';
+const after='def f(x):\n    return x * 2\n';
+const text=(s,r)=>r.map(x=>s.slice(x.start,x.end));
+const spans=visibleSpans(after,fineDelta(before,after).added);
+assert.deepEqual(text(after,spans),['*','2']);
+assert.deepEqual(classifyLines(after,spans.map(span=>({span,source:'Claude'}))),[{line:1,kind:'mixed',sources:['Claude']}]);
+const edited=after.replace('2','3');
+assert.deepEqual(text(edited,projectSpans(spans,fineDelta(after,edited))),['*']);
+assert.deepEqual(text(after,visibleSpans(after,fineDelta('',after).added)),['def f(x):','return x * 2']);
+assert.deepEqual(classifyLines('a+b',[{span:{start:0,end:1},source:'Claude'},{span:{start:1,end:3},source:'Codex'}]),[{line:0,kind:'multi-ai',sources:['Claude','Codex']}]);
+const exact=editorDelta('same\nsame\n','same\nnew\nsame\n',[{rangeOffset:5,rangeLength:0,text:'new\n'}]);assert.deepEqual(projectSpans([{start:5,end:9}],exact),[{start:9,end:13}]);
+assert.equal(editorDelta('a','b',[{rangeOffset:0,rangeLength:1,text:'c'}]),undefined);
+const windows='a\r\n😀 beta\r\n';const next=windows.replace('beta','gamma');assert.deepEqual(text(next,visibleSpans(next,fineDelta(windows,next).added)),['gamma']);
+(async()=>{const mid=before.replace('+','*');const final=mid.replace('1','2');const groups=await reconcileSpanObservations([{before,after:mid,at:1},{before:mid,after:final,at:2}],final,async o=>({operationId:String(o.at),tool:o.at===1?'Claude':'Cursor'}));assert.deepEqual(groups.map(g=>[g.match.tool,text(final,g.spans)]),[['Claude',['*']],['Cursor',['2']]]);console.log('PASS mixed human/pre-existing and AI span delta, partial overwrite, new file, two agents on same line, exact repeated-line offset, CRLF/UTF16 and separate surviving transitions.');})().catch(e=>{console.error(e);process.exitCode=1});

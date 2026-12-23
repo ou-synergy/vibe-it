@@ -1,0 +1,66 @@
+// vibeit-owned-agent-capture-v1 — local-only opt-in hook, OpenCode V1/V2.
+// It does not change prompts, tool arguments, model responses, or permissions.
+import {appendFileSync, mkdirSync, statSync, renameSync, chmodSync} from 'node:fs';
+import {dirname, isAbsolute} from 'node:path';
+import {randomUUID} from 'node:crypto';
+const logFile=__VIBEIT_EVENT_FILE__;
+const workspace=__VIBEIT_ROOT__;
+function write(entry) {
+  try {
+    const event={schema:1,id:randomUUID(),provider:'opencode',cwd:workspace,at:Date.now(),...entry};
+    if(typeof event.session!=='string'||!event.session) return;
+    const raw=JSON.stringify(event);
+    if(raw.length>200000) return;
+    mkdirSync(dirname(logFile),{recursive:true,mode:0o700});
+    try {if(statSync(logFile).size>16*1024*1024) renameSync(logFile,logFile+'.old');}catch{}
+    appendFileSync(logFile,raw+'\n',{mode:0o600});
+    try {if(process.platform!=='win32') chmodSync(logFile,0o600);}catch{}
+  }catch{} // capture never interrupts the coding agent
+}
+function writePrompt(session,text,model) {
+  if(typeof text==='string' && text.trim()) {
+    write({kind:'prompt',session,prompt:text.slice(0,16000)});
+  }
+  if(typeof model==='string' && model && model.length<=180) write({kind:'model',session,model});
+}
+function writeTool(session,tool,args,success) {
+  if(!success || typeof session!=='string'||typeof tool!=='string'|| !args || typeof args!=='object'||Array.isArray(args)) return;
+  if(!['write','write_file','write_to_file','create','create_file','edit','edit_file','replace','replace_in_file','replace_string_in_file','replace_file_content','str_replace_editor'].includes(tool.toLowerCase())) return;
+  write({kind:'tool',session,tool,input:args,succeeded:true});
+}
+// Documented V1/V2 hybrid form (V1 >=1.18.29): V1 calls server(),
+// V2 calls setup(). Do not export a separate V1 plugin, which can double-register.
+async function createV1Hooks() {return {
+  'chat.message': async (input,output) => {
+    const session=input?.sessionID;
+    const text=Array.isArray(output?.parts)?output.parts.filter(x=>x?.type==='text' && typeof x.text==='string').map(x=>x.text).join('\n'):'';
+    if(typeof session==='string') writePrompt(session,text,input?.model?.modelID);
+  },
+  'tool.execute.after': async (input,output) => {
+    // V1 after-tool normally denotes a completed operation; a reported error is excluded.
+    if(output?.error || output?.status==='error') return;
+    writeTool(input?.sessionID,input?.tool,output?.args ?? input?.args,true);
+  },
+};}
+// V2 entrypoint: uses the current server-domain hooks rather than the V1 names.
+export default {
+  id:'vibeit.capture',
+  async server() {return createV1Hooks();},
+  async setup(ctx) {
+    await ctx.session.hook('prompt',(event)=> {
+      writePrompt(event?.sessionID,event?.prompt?.text);
+    });
+    await ctx.session.hook('experimental.model.resolve',(event)=> {
+      // Model resolution contains the actual selected model ID; exclude auxiliary
+      // title/compaction requests so they cannot overwrite the coding model.
+      const model=event?.model;
+      if(event?.kind==='primary' && typeof event?.sessionID==='string' && typeof model?.id==='string' && model.id) {
+        write({kind:'model',session:event.sessionID,model:model.providerID ? `${model.providerID}/${model.id}` : model.id});
+      }
+    });
+    await ctx.tool.hook('execute.after',(event)=> {
+      if(event?.status!=='completed') return;
+      writeTool(event?.sessionID,event?.tool,event?.input,true);
+    });
+  },
+};

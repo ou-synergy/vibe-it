@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {viewCapsuleHistory}=require('../out/git/capsuleViewer');
+const capsule={schema:'vibeit.review-capsule',version:1,id:'a'.repeat(32),packageId:'p',createdAt:new Date().toISOString(),commit:'a'.repeat(40),title:'Review',purpose:'Document retry',constraints:'Avoid tokens',disclosure:{prompts:true,revisionCode:true},warning:'Not proof',contributions:[{id:'b',path:'src/retry.py',blob:'b'.repeat(40),contentHash:'c'.repeat(64),ranges:[{startLine:1,startCharacter:0,endLine:3,endCharacter:1}],agent:'Codex',model:'gpt-test',provenance:'verified-by-adapter',verificationStatus:'Untested',promptCount:1,revisionCount:1,prompts:['Do not ``` leak secrets'],revisions:[{version:1,recordedAt:new Date().toISOString(),source:'Codex',provenance:'verified-by-adapter',prompt:'Keep retries',code:'retry_count=3'}]}]};
+const view=viewCapsuleHistory(capsule);
+assert(view.includes('Detailed selected history'));
+assert(view.includes('src/retry.py'));
+assert(view.includes('retry_count=3'));
+assert(view.includes('Do not ``` leak secrets'));
+assert(view.includes('````text'));
+assert(!view.includes('"schema":'));
+console.log('PASS readable Git-note capsule inspection, prompt/snapshot opt-in, safe fences and no fabricated live annotations');

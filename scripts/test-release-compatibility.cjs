@@ -1,0 +1,10 @@
+'use strict';const assert=require('node:assert/strict'),fs=require('node:fs');
+const pkg=require('../package.json'),lock=require('../package-lock.json'),old=require('../docs/architecture/0.8.0-compatibility-manifest.json');
+assert.equal(pkg.version,'0.9.5');assert.equal(lock.version,pkg.version);assert.equal(lock.packages[''].version,pkg.version);
+for(const id of old.commands)assert(pkg.contributes.commands.some(c=>c.command===id),'Removed command '+id);
+for(const event of old.activationEvents)assert(pkg.activationEvents.includes(event),'Removed activation '+event);
+for(const name of old.settings)assert(name in pkg.contributes.configuration.properties,'Removed setting '+name);
+for(const name of old.scripts)assert(name in pkg.scripts,'Removed script '+name);
+assert.equal(new Set(pkg.contributes.commands.map(c=>c.command)).size,pkg.contributes.commands.length);
+const checks=[['src/sourceWebviewViewProvider.ts','openDecisions'],['media/webview.js','decisionsBtn'],['media/studio/studio.js','rememberDecision'],['src/ui/studio/StudioPanel.ts','sourcedoc.rememberDecision'],['src/ui/PublishReviewPanel.ts','sourcedoc.openCapsuleExplorer'],['media/publish/publish.js','Browse historical capsules'],['src/extension.ts','registerDecisionCommands']];for(const [file,text] of checks)assert(fs.readFileSync(file,'utf8').includes(text),`Missing ${text} in ${file}`);
+console.log(`PASS compatibility manifest: all ${old.commands.length} original commands, ${old.settings.length} settings, activation events and scripts retained; new entry points wired`);

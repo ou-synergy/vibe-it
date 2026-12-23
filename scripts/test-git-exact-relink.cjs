@@ -1,0 +1,35 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process');
+const {exactUniqueLocation,samePosition}=require('../out/git/exactRelinkCore.js');
+const {checkAgainstCommit}=require('../out/git/GitCapsuleService.js');
+assert.equal(exactUniqueLocation('hello hello hello','hello'),undefined);
+assert.equal(exactUniqueLocation('one\none','one'),undefined);
+assert.equal(exactUniqueLocation('abc','ab'),undefined);
+const code='// header\nfunction important() {\n  return 42;\n}\n';
+const snippet='function important() {\n  return 42;\n}';
+const loc=exactUniqueLocation(code,snippet);
+assert.deepEqual(loc,{startLine:1,startCharacter:0,endLine:3,endCharacter:1});
+assert(samePosition(loc,exactUniqueLocation(code.replace(/\n/g,'\r\n'),snippet)));
+assert.equal(exactUniqueLocation(code+'\n'+snippet,snippet),undefined);
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vibeit07-relink-'));
+const git=(...args)=>cp.execFileSync('git',['-C',dir,...args],{encoding:'utf8'}).trim();
+(async()=>{try{
+ git('init','-q');git('config','user.name','Test');git('config','user.email','test@invalid');
+ const file=path.join(dir,'calc.js');fs.writeFileSync(file,code);
+ git('add','.');git('commit','-qm','original');const head=git('rev-parse','HEAD');
+ const range={start:{line:0,character:0},end:{line:2,character:9}};
+ const a={id:'test-1',uri:'file://'+file,fullText:snippet,range,ranges:[range],verificationStatus:'Untested',versions:[],source:{tool:'Claude'}};
+ const result=await checkAgainstCommit(dir,head,[a],{[a.id]:file});
+ assert.equal(result.checks[0].status,'relocation-available',JSON.stringify(result.checks));
+ assert.deepEqual(result.checks[0].suggestedRange,loc);
+ // A saved invalid location cannot lead to guessed authorship or auto-publish.
+ fs.writeFileSync(file,code+'\n'+snippet+'\n');
+ const ambiguous=await checkAgainstCommit(dir,head,[a],{[a.id]:file});
+ assert.equal(ambiguous.checks[0].status,'unmatched');
+ fs.writeFileSync(file,code);
+ const identical={...a,range:{start:{line:1,character:0},end:{line:3,character:1}},ranges:[{start:{line:1,character:0},end:{line:3,character:1}}]};
+ const matches=await checkAgainstCommit(dir,head,[identical],{[a.id]:file});
+ assert.equal(matches.checks[0].status,'matched');
+ console.log('PASS Git exact unique relinking, ambiguity refusal, HEAD/working match, precise range');
+}finally{fs.rmSync(dir,{recursive:true,force:true});}})().catch(e=>{console.error(e.stack);process.exitCode=1});

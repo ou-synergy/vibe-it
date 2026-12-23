@@ -1,0 +1,362 @@
+{
+  "name": "sourcedoc",
+  "displayName": "Vibe-It",
+  "description": "Local-first AI code provenance, decision lineage, review analytics and context receipts.",
+  "version": "0.9.5",
+  "engines": {
+    "vscode": "^1.110.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:sourcedoc.source",
+    "onCommand:sourcedoc.generate",
+    "onCommand:sourcedoc.annotateSelection",
+    "onCommand:sourcedoc.annotateExisting",
+    "onCommand:sourcedoc.deleteAnnotation",
+    "onCommand:sourcedoc.clearAnnotationsInFile",
+    "onCommand:sourcedoc.exportPdf",
+    "onView:sourcedoc.sourcePanel",
+    "onCommand:sourcedoc.openStudio",
+    "onCommand:sourcedoc.openLocalHistory",
+    "onCommand:sourcedoc.checkpointCurrentFile",
+    "onCommand:sourcedoc.checkpointProject",
+    "onCommand:sourcedoc.clearLocalHistory",
+    "onCommand:sourcedoc.showCaptureDiagnostics",
+    "onCommand:sourcedoc.openPublishReview",
+    "onCommand:sourcedoc.setupAgentCapture",
+    "onCommand:sourcedoc.removeAgentCapture",
+    "onCommand:sourcedoc.agentCaptureStatus",
+    "onCommand:sourcedoc.openChangeContracts",
+    "onCommand:sourcedoc.openDecisions",
+    "onCommand:sourcedoc.openDecisionReview",
+    "onCommand:sourcedoc.rememberDecision",
+    "onCommand:sourcedoc.openWorkflow",
+    "onCommand:sourcedoc.openCapsuleExplorer",
+    "onCommand:sourcedoc.openContributionReview",
+    "onCommand:sourcedoc.prepareContext",
+    "onCommand:sourcedoc.openContextReceipts",
+    "onCommand:sourcedoc.openContributionHistory"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "sourcedoc",
+          "title": "Vibe-It",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "sourcedoc": [
+        {
+          "id": "sourcedoc.sourcePanel",
+          "name": "Contributions",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "sourcedoc.source",
+        "category": "Vibe-It",
+        "title": "Annotate Selected Code"
+      },
+      {
+        "command": "sourcedoc.generate",
+        "category": "Vibe-It",
+        "title": "Export Annotations"
+      },
+      {
+        "command": "sourcedoc.annotateSelection",
+        "category": "Vibe-It",
+        "title": "Annotate Selected Paste Block (AI Metadata)"
+      },
+      {
+        "command": "sourcedoc.annotateExisting",
+        "category": "Vibe-It",
+        "title": "Edit AI Metadata for Paste Block"
+      },
+      {
+        "command": "sourcedoc.deleteAnnotation",
+        "category": "Vibe-It",
+        "title": "Clear AI Metadata for Paste Block"
+      },
+      {
+        "command": "sourcedoc.clearAnnotationsInFile",
+        "category": "Vibe-It",
+        "title": "Clear AI Metadata in Current File"
+      },
+      {
+        "command": "sourcedoc.exportPdf",
+        "category": "Vibe-It",
+        "title": "Export Vibe-It PDF (Current File)"
+      },
+      {
+        "command": "sourcedoc.participantId",
+        "category": "Vibe-It",
+        "title": "Generate Participant ID"
+      },
+      {
+        "command": "sourcedoc.exportStudyLog",
+        "category": "Vibe-It",
+        "title": "Export Study Log"
+      },
+      {
+        "command": "sourcedoc.openStudio",
+        "category": "Vibe-It",
+        "title": "Open Annotation Studio"
+      },
+      {
+        "command": "sourcedoc.openLocalHistory",
+        "category": "Vibe-It",
+        "title": "Open Local History in Studio"
+      },
+      {
+        "command": "sourcedoc.repairAnnotationLocations",
+        "title": "Vibe-It: Repair Annotation Locations in Current File",
+        "category": "Vibe-It"
+      },
+      {
+        "command": "sourcedoc.checkpointCurrentFile",
+        "category": "Vibe-It",
+        "title": "Create Local Restore Point"
+      },
+      {
+        "command": "sourcedoc.checkpointProject",
+        "category": "Vibe-It",
+        "title": "Create Project Restore Point"
+      },
+      {
+        "command": "sourcedoc.clearLocalHistory",
+        "category": "Vibe-It",
+        "title": "Delete All Local History for This Workspace"
+      },
+      {
+        "command": "sourcedoc.showCaptureDiagnostics",
+        "category": "Vibe-It",
+        "title": "Show AI Capture Diagnostics"
+      },
+      {
+        "command": "sourcedoc.openPublishReview",
+        "category": "Vibe-It",
+        "title": "Open Publish & Review"
+      },
+      {
+        "command": "sourcedoc.setupAgentCapture",
+        "category": "Vibe-It",
+        "title": "Set Up Multi-Agent Capture"
+      },
+      {
+        "command": "sourcedoc.removeAgentCapture",
+        "category": "Vibe-It",
+        "title": "Remove Multi-Agent Capture"
+      },
+      {
+        "command": "sourcedoc.agentCaptureStatus",
+        "category": "Vibe-It",
+        "title": "Show Multi-Agent Capture Status"
+      },
+      {
+        "command": "sourcedoc.openChangeContracts",
+        "category": "Vibe-It",
+        "title": "Open Change Contracts"
+      },
+      {
+        "command": "sourcedoc.openDecisions",
+        "category": "Vibe-It",
+        "title": "Open Decisions (VibeGuard)"
+      },
+      {
+        "command": "sourcedoc.openDecisionReview",
+        "category": "Vibe-It",
+        "title": "Review Affected Decisions"
+      },
+      {
+        "command": "sourcedoc.rememberDecision",
+        "category": "Vibe-It",
+        "title": "Remember a Development Decision"
+      },
+      {
+        "command": "sourcedoc.openWorkflow",
+        "category": "Vibe-It",
+        "title": "Open Workflow Actions"
+      },
+      {
+        "command": "sourcedoc.openCapsuleExplorer",
+        "category": "Vibe-It",
+        "title": "Browse Historical Review Capsules"
+      },
+      {
+        "command": "sourcedoc.openContributionReview",
+        "category": "Vibe-It",
+        "title": "Open Contribution Review Queue"
+      },
+      {
+        "command": "sourcedoc.prepareContext",
+        "category": "Vibe-It",
+        "title": "Prepare Task Context (VibeContext)"
+      },
+      {
+        "command": "sourcedoc.openContextReceipts",
+        "category": "Vibe-It",
+        "title": "Browse Context Receipts"
+      },
+      {
+        "command": "sourcedoc.openContributionHistory",
+        "title": "Open File Contribution History",
+        "category": "Vibe-It"
+      }
+    ],
+    "configuration": {
+      "title": "Vibe-It",
+      "properties": {
+        "sourcedoc.study.uploadLimitMB": {
+          "type": "number",
+          "default": 50,
+          "minimum": 1,
+          "description": "Upload size limit in MB for the study export. A larger export shows a warning."
+        },
+        "vibeit.history.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep an automatic private file history in VS Code extension storage, independent of Git or cloud services."
+        },
+        "vibeit.history.captureIdleEdits": {
+          "type": "boolean",
+          "default": true,
+          "description": "Create a local checkpoint after a short pause in editing, in addition to saves and external file changes."
+        },
+        "vibeit.history.maxFileKB": {
+          "type": "number",
+          "default": 512,
+          "minimum": 16,
+          "maximum": 4096,
+          "description": "Maximum source file size (KB) eligible for local history."
+        },
+        "vibeit.history.maxSnapshotsPerFile": {
+          "type": "number",
+          "default": 40,
+          "minimum": 5,
+          "maximum": 300,
+          "description": "Maximum number of local restore points retained per source file (older entries are pruned)."
+        },
+        "vibeit.history.excludedPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Additional workspace-relative files or directory prefixes excluded from local history."
+        }
+      }
+    },
+    "menus": {
+      "editor/context": [
+        {
+          "command": "sourcedoc.annotateSelection",
+          "when": "editorHasSelection",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "sourcedoc.annotateSelection"
+        },
+        {
+          "command": "sourcedoc.annotateExisting"
+        },
+        {
+          "command": "sourcedoc.deleteAnnotation"
+        },
+        {
+          "command": "sourcedoc.clearAnnotationsInFile"
+        },
+        {
+          "command": "sourcedoc.exportPdf"
+        },
+        {
+          "command": "sourcedoc.openStudio"
+        },
+        {
+          "command": "sourcedoc.openPublishReview"
+        },
+        {
+          "command": "sourcedoc.openChangeContracts"
+        },
+        {
+          "command": "sourcedoc.openDecisions"
+        },
+        {
+          "command": "sourcedoc.openDecisionReview"
+        },
+        {
+          "command": "sourcedoc.rememberDecision"
+        },
+        {
+          "command": "sourcedoc.openWorkflow"
+        },
+        {
+          "command": "sourcedoc.openCapsuleExplorer"
+        },
+        {
+          "command": "sourcedoc.openContributionReview"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "node ./node_modules/webpack/bin/webpack.js",
+    "watch": "node ./node_modules/webpack/bin/webpack.js --watch",
+    "package": "node ./node_modules/webpack/bin/webpack.js --mode production --devtool hidden-source-map",
+    "compile-tests": "node ./node_modules/typescript/bin/tsc -p . --outDir out",
+    "watch-tests": "node ./node_modules/typescript/bin/tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "lint": "node ./node_modules/eslint/bin/eslint.js src",
+    "test": "node ./node_modules/@vscode/test-cli/out/bin.mjs",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && npm run compile",
+    "vsix": "npm run package && npx @vscode/vsce package --no-dependencies",
+    "test:history": "npm run compile-tests && node scripts/test-local-history-headless.cjs",
+    "test:prompts": "npm run compile-tests && node scripts/test-prompt-history.cjs",
+    "test:capture": "npm run compile-tests && node scripts/test-claude-capture.cjs",
+    "test:ranges": "npm run compile-tests && node scripts/test-range-reconciliation.cjs && node scripts/test-range-model-integration.cjs",
+    "test:lineage": "npm run compile-tests && node scripts/test-attribution-lineage.cjs",
+    "test:publish": "npm run compile-tests && node scripts/test-review-packages.cjs",
+    "test:compare": "npm run compile-tests && node scripts/test-revision-compare.cjs && node scripts/test-studio-comparison.cjs",
+    "test:agents": "npm run compile-tests && node scripts/test-multi-agent-capture.cjs && node scripts/test-agent-installation.cjs",
+    "test:git": "npm run compile-tests && node scripts/test-git-capsules.cjs && node scripts/test-git-webview.cjs",
+    "test:github": "npm run compile-tests && node scripts/test-github-pr.cjs && node scripts/test-git-webview.cjs",
+    "test:contracts": "node scripts/transpile-headless.cjs && node scripts/test-change-contracts.cjs && node scripts/test-change-contract-store.cjs",
+    "test:relink": "node scripts/transpile-headless.cjs && node scripts/test-git-exact-relink.cjs && node scripts/test-model-exact-relink.cjs",
+    "test:patch": "node scripts/transpile-headless.cjs && node scripts/test-agent-patch.cjs && node scripts/test-codex-hook-roundtrip.cjs",
+    "test:headless": "node scripts/run-headless-tests.cjs",
+    "test:decisions": "npm run compile-tests && node scripts/test-decision-lineage.cjs && node scripts/test-decisions-webview.cjs",
+    "test:attribution-v2": "npm run compile-tests && node scripts/test-attribution-v2.cjs"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "@types/pdfkit": "^0.17.5",
+    "@types/vscode": "^1.110.0",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^3.1.0",
+    "eslint": "^9.39.3",
+    "ts-loader": "^9.5.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.56.1",
+    "webpack": "^5.105.3",
+    "webpack-cli": "^6.0.1"
+  },
+  "dependencies": {
+    "diff": "^7.0.0",
+    "fflate": "^0.8.3",
+    "ignore": "^7.0.14",
+    "pdfkit": "^0.18.0"
+  }
+}

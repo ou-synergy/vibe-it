@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+class Element{constructor(tag){this.tag=tag;this.children=[];this.attrs={};this.listeners={};this.textContent='';this.value='';this.disabled=false;}append(...c){this.children.push(...c);}replaceChildren(...c){this.children=[...c];}setAttribute(k,v){this.attrs[k]=v;}addEventListener(k,f){this.listeners[k]=f;}click(){if(!this.disabled)this.listeners.click?.();}}
+const app=new Element('main'),messages=[],handlers={};
+vm.runInNewContext(fs.readFileSync('media/decisions/decisions.js','utf8'),{document:{getElementById:()=>app,createElement:t=>new Element(t)},window:{addEventListener:(k,f)=>handlers[k]=f},acquireVsCodeApi:()=>({postMessage:m=>messages.push(m)}),console});
+assert.equal(messages[0].type,'ready');
+const all=(root,out=[])=>{out.push(root);for(const c of root.children)all(c,out);return out;};const btn=label=>all(app).find(e=>e.tag==='button'&&e.textContent===label);const click=label=>{const b=btn(label);assert(b,label);b.click();};
+const r={id:'d1',state:'active',status:'review-required',revision:2,requirement:'<img src=x onerror=alert(1)> Keep retry limit',rationale:'Avoid duplicate transactions',rejectedApproach:'Unconditional retry',updatedAt:'2026-11-27T01:00:00Z',anchors:[{annotationId:'a',file:'retry.ts',version:1,currentVersion:2,available:true}],rejectedRevisions:[{annotationId:'a',version:1,versionId:'v1'}],contracts:[{title:'Retry limit',status:'possible-conflict'}],history:[{revision:1,at:'2026-11-27T00:00:00Z',action:'create',requirement:'Keep retry limit',rationale:'why',rejectedApproach:'bad',anchors:[]}],previewed:false,handoffPrepared:false};
+const feed=(selected=r,filter='all')=>handlers.message({data:{type:'state',rows:[selected],selected,filter,attention:1}});
+feed();assert(btn('Record review').disabled);assert(btn('Copy context').disabled);assert(all(app).some(e=>e.textContent===r.requirement));assert(!all(app).some(e=>e.tag==='img'),'untrusted decision content must be text');
+click('Preview evidence');assert.equal(messages.at(-1).type,'preview');click('Prepare context');assert.equal(messages.at(-1).type,'handoff');click('Needs attention (1)');assert.equal(messages.at(-1).filter,'attention');click('Inspect in Studio');assert.equal(messages.at(-1).annotationId,'a');
+feed({...r,previewed:true,handoffPrepared:true});assert(!btn('Record review').disabled);assert(!btn('Copy context').disabled);click('Record review');assert.equal(messages.at(-1).type,'review');click('Copy context');assert.equal(messages.at(-1).type,'copyHandoff');click('Amend');assert.equal(messages.at(-1).type,'amend');click('Retire');assert.equal(messages.at(-1).type,'retire');
+feed({...r,state:'retired',status:'retired'});assert(!btn('Record review'));click('Reactivate');assert.equal(messages.at(-1).type,'reactivate');
+handlers.message({data:{type:'state',rows:[],attention:0,filter:'all'}});click('+ New decision');assert.equal(messages.at(-1).type,'create');
+console.log('PASS Decisions webview: text-only rendering, review and copy gating, navigation, state-specific actions and empty state');
